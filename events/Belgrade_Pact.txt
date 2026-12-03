@@ -113,8 +113,8 @@ country_event = {
 			add_to_faction = ROOT
 			add_opinion_modifier = { target = ROOT modifier = Belgrade_Pact_joined_yay }
 			hidden_effect = { country_event = pact.3 } # Notify Serbia of joining
-			set_country_flag = BELGRADE_PACT_SUPPORTER
 		}
+		set_country_flag = BELGRADE_PACT_SUPPORTER
 		reverse_add_opinion_modifier = { target = BUL modifier = Belgrade_Pact_joined_against_us }
 
 		hidden_effect = {
@@ -1681,7 +1681,7 @@ country_event = {
 					has_war_with = BUL
 					OR = {
 						tag = SER
-						is_in_faction_with = SER
+						is_ally_with = SER
 						has_country_flag = ROM_left_faction_for_civil_war
 					}
 				}
@@ -1765,7 +1765,6 @@ country_event = {
 
 	option = {
 		name = pact.51.a # At least we exist
-		clr_country_flag = SER_joined_balkan_war
 		effect_tooltip = {
 			SER = { dismantle_faction = yes }
 		}
@@ -1809,7 +1808,22 @@ country_event = {
 
 	option = {
 		name = pact.52.a
-		set_global_flag = balkan_war_ended
+		if = {
+			limit = {
+				OR = {
+					BUL = { owns_state = 107 }
+					BUL = { owns_state = 46 }
+					var:107.owner = { is_subject_of = BUL }
+					var:46.owner = { is_subject_of = BUL }
+				}
+			}
+			BUL = {
+				country_event = botdepact.1000
+			}
+		}
+		else = {
+			set_global_flag = balkan_war_ended
+		}
 	}
 }
 
@@ -2763,11 +2777,9 @@ country_event = {
 
 	option = {
 		name = pact.82.a # At least we exist
-		clr_country_flag = SER_joined_balkan_war
 		effect_tooltip = {
 			SER = { dismantle_faction = yes }
 		}
-
 		hidden_effect = {
 			if = {
 				limit = {
@@ -3058,7 +3070,13 @@ country_event = { #SER - Bulgaria Banishes Alexander
 
 	option = { #Not again...
 		name = pact.89.a
-		set_cosmetic_tag = SER_kingdom
+		if = {
+			limit = { is_subject_of = BUL }
+			set_cosmetic_tag = SER_BUL_occupied_kingdom
+		}
+		else = {
+			set_cosmetic_tag = SER_kingdom
+		}
 		SER_create_George_Obrenovic_effect = yes
 		set_politics = {
 			ruling_party = authoritarian_democrat
@@ -6035,6 +6053,7 @@ country_event = { #hidden - scripted 4bw peace
 	hidden = yes
 
 	trigger = {
+		tag = BUL
 		NOT = {
 			has_global_flag = balkan_war_ended
 			has_global_flag = BUL_gave_into_BP_demands
@@ -6044,49 +6063,48 @@ country_event = { #hidden - scripted 4bw peace
 				SER = { exists = no }
 				SER = { is_subject_of = BUL }
 			}
-			AND = {
-				ROM = { has_country_flag = BELGRADE_PACT_SUPPORTER }
+			if = {
+				limit = { ROM = { has_country_flag = BELGRADE_PACT_SUPPORTER } }
 				OR = {
 					ROM = { exists = no }
 					ROM = { is_subject_of = BUL }
 				}
 			}
-			AND = {
-				GRE = { has_country_flag = BELGRADE_PACT_SUPPORTER }
+			else = { always = yes }
+			if = {
+				limit = { GRE = { has_country_flag = BELGRADE_PACT_SUPPORTER } }
 				OR = {
 					GRE = { exists = no }
 					GRE = { is_subject_of = BUL }
 				}
 			}
-			AND = {
-				MNT = { has_country_flag = BELGRADE_PACT_SUPPORTER }
+			else = { always = yes }
+			if = {
+				limit = { MNT = { has_country_flag = BELGRADE_PACT_SUPPORTER } }
 				OR = {
 					MNT = { exists = no }
 					MNT = { is_subject_of = BUL }
 				}
 			}
+			else = { always = yes }
 		}
 	}
 
 	mean_time_to_happen = { days = 1 }
 
+	fire_only_once = yes
+
 	option = {
 		name = botdepact.1000.a
-		set_global_flag = balkan_war_ended
-		BUL = {
-			BUL_puppet_SER_effect = yes
-			if = {
-				limit = {
-					AND = {
-						ROM = { has_country_flag = BELGRADE_PACT_SUPPORTER }
-						OR = {
-							ROM = { exists = no }
-							ROM = { is_subject_of = BUL }
-						}
-					}
+		every_possible_country = {
+			limit = {
+				OR = {
+					tag = SER
+					has_country_flag = BELGRADE_PACT_SUPPORTER
 				}
-				BUL_puppet_ROM_effect = yes
 			}
+			set_country_flag = SER_joined_balkan_war
 		}
+		BUL_4bw_victory_effect = yes
 	}
 }
